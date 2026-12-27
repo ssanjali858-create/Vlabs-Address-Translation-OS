@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Address Translation (Paging, Segmentation &amp; TLB) | Virtual Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="p-0 vlabs-page d-flex flex-column justify-content-between">
+  <!-- Official Virtual Labs Sticky Top Header -->
+  <header class="vlabs-header sticky-top bg-white">
+    <div class="vlabs-header-bar">
+      <button type="button" id="sidebar-toggle" class="menu-toggle-btn" aria-label="Toggle navigation menu" aria-expanded="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <a href="#aim" class="vlabs-brand" data-nav="aim">
+        <img
+          src="logo.jpg"
+          alt="Virtual Labs — An MoE Govt of India Initiative"
+          class="vlabs-logo-img"
+        />
+      </a>
+
+      <div class="header-right">
+        <div class="rating-stars" id="rating-stars" aria-label="Rate this experiment">
+          <button type="button" class="star-icon" data-star="1" aria-label="1 star">&#9733;</button>
+          <button type="button" class="star-icon" data-star="2" aria-label="2 stars">&#9733;</button>
+          <button type="button" class="star-icon" data-star="3" aria-label="3 stars">&#9733;</button>
+          <button type="button" class="star-icon" data-star="4" aria-label="4 stars">&#9734;</button>
+          <button type="button" class="star-icon" data-star="5" aria-label="5 stars">&#9734;</button>
+        </div>
+        <button type="button" id="rate-me-btn" class="vlabs-pill-btn">Rate Me</button>
+        <button type="button" id="report-bug-btn" class="vlabs-pill-btn">Report a Bug</button>
+      </div>
+    </div>
+    <div class="vlabs-header-rule"></div>
+  </header>
+
+  <!-- Mobile Navigation Modal -->
+  <div class="mobile-nav-backdrop d-none" id="mobileNavModal" role="dialog" aria-modal="true" aria-label="Experiment Menu">
+    <div class="mobile-nav-card">
+      <div class="mobile-nav-top">
+        <img src="logo.jpg" alt="Virtual Labs" class="mobile-modal-logo" />
+        <button type="button" id="mobile-modal-close" class="mobile-modal-close" aria-label="Close menu">&times;</button>
+      </div>
+      <ul class="mobile-nav-list">
+        <li><button type="button" class="mobile-nav-link active" data-target="aim">Aim</button></li>
+        <li><button type="button" class="mobile-nav-link" data-target="theory">Theory</button></li>
+        <li><button type="button" class="mobile-nav-link" data-target="pretest">Pretest</button></li>
+        <li><button type="button" class="mobile-nav-link" data-target="procedure">Procedure</button></li>
+        <li><button type="button" class="mobile-nav-link" data-target="simulation">Simulation</button></li>
+        <li><button type="button" class="mobile-nav-link" data-target="posttest">Posttest</button></li>
+        <li><button type="button" class="mobile-nav-link" data-target="references">References</button></li>
+        <li><button type="button" class="mobile-nav-link" data-target="contributors">Contributors</button></li>
+        <li><button type="button" class="mobile-nav-link" data-target="feedback">Feedback</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main Page Container -->
+  <div class="container-fluid flex-fill d-flex flex-column vlabs-page-main" id="vlabs-page-main">
+    <!-- Breadcrumb Row -->
+    <div class="vlabs-breadcrumb-row">
+      <a href="#aim" data-nav="aim">Computer Science and Engineering</a>
+      <span>&gt;</span>
+      <a href="#aim" data-nav="aim">Operating Systems Lab</a>
+      <span>&gt;</span>
+      <a href="#aim" data-nav="aim">Experiments</a>
+      <span id="crumb-sep" class="d-none">&gt;</span>
+      <span id="crumb-active" class="crumb-active"></span>
+    </div>
+
+    <!-- Sidebar + Page Content Row -->
+    <div class="vlabs-workspace-row" id="vlabs-workspace-row">
+      <nav class="nav flex-column sidebar nav-menu" id="menu" aria-label="Experiment navigation">
+        <button type="button" class="sidebar-link active" data-target="aim">Aim</button>
+        <button type="button" class="sidebar-link" data-target="theory">Theory</button>
+        <button type="button" class="sidebar-link" data-target="pretest">Pretest</button>
+        <button type="button" class="sidebar-link" data-target="procedure">Procedure</button>
+        <button type="button" class="sidebar-link" data-target="simulation">Simulation</button>
+        <button type="button" class="sidebar-link" data-target="posttest">Posttest</button>
+        <button type="button" class="sidebar-link" data-target="references">References</button>
+        <button type="button" class="sidebar-link" data-target="contributors">Contributors</button>
+        <button type="button" class="sidebar-link" data-target="feedback">Feedback</button>
+      </nav>
+
+      <main class="vlabs-page-content px-5 pb-4 flex-grow-1 markdown-body">
+        <div class="text-center fix-spacing">
+          <h2 id="address-translation">Address Translation (Paging, Segmentation &amp; TLB)</h2>
+        </div>
+
+        <!-- AIM -->
+        <section id="aim" class="vlabs-section active">
+          <h3 id="objective-of-address-translation" class="underlined-sub">Objective of Address Translation:</h3>
+
+          <ol>
+            <li>
+              Understand how the Memory Management Unit (MMU) translates logical (virtual) addresses generated by
+              the CPU into physical addresses using <strong>paging</strong>, <strong>segmentation</strong>, and a
+              <strong>Translation Lookaside Buffer (TLB)</strong>.
+            </li>
+            <li>
+              Decompose logical addresses into constituent fields (segment selector, page number, and page/segment
+              offset) according to configured address width, page size, physical frame count, and TLB capacity.
+            </li>
+            <li>
+              Inspect TLB lookups, segment limit checks, page-table walks, non-resident/invalid fault conditions,
+              and Effective Access Time (EAT) across configurable latency parameters:
+            </li>
+          </ol>
+
+          <ul>
+            <li>Supports both <strong>Paging + TLB</strong> and <strong>Segmented Paging + TLB</strong> translation models</li>
+            <li>Visualizes TLB hits, misses, LRU replacement, page faults, and segment limit traps step-by-step</li>
+            <li>Allows live editing of segment and page table entries to test resident and non-resident accesses</li>
+            <li>Compares Effective Access Time (EAT) against uncached table-walk and single-level memory models</li>
+          </ul>
+        </section>
+
+        <!-- THEORY -->
+        <section id="theory" class="vlabs-section">
+          <h3 class="underlined-sub">Theory of Address Translation:</h3>
+
+          <h4>1. Logical vs. Physical Address Space</h4>
+          <p>
+            As formulated by Silberschatz, Galvin, and Gagne, an address generated by the CPU is a
+            <strong>logical address</strong> (virtual address), whereas an address seen by the memory unit is a
+            <strong>physical address</strong>. Binding logical addresses at run time via hardware MMU support enables
+            relocation, protection, and multiprogramming.
+          </p>
+
+          <h4>2. Paging and Field Decomposition</h4>
+          <p>
+            Paging divides logical memory into fixed-size blocks called <strong>pages</strong> and physical memory into
+            equally sized <strong>frames</strong>. For a logical address space of $2^w$ bytes and a page size of
+            $P = 2^k$ bytes, the lower $k$ bits form the <strong>offset</strong> $d$ and the upper $w - k$ bits form
+            the <strong>page number</strong> $p$:
+          </p>
+          <div class="math-box">
+            $$\text{Physical Address} = (f \times P) + d, \quad \text{where } f = \text{PageTable}[p].\text{frame}$$
+          </div>
+          <p>
+            If the valid/present bit is $0$, the access triggers a <strong>page fault</strong> (non-resident page). If
+            $f \ge \text{frameCount}$, the translation flags an out-of-range physical frame error.
+          </p>
+
+          <h4>3. Segmentation and Segmented Paging</h4>
+          <p>
+            Segmentation reflects the programmer's view of memory (code, stack, heap, data) as variable-length
+            segments described by a <strong>base</strong> and <strong>limit</strong>. Before translating further, the
+            hardware checks $0 \le \text{offset} &lt; \text{limit}$; violating this bound raises a segmentation fault.
+            In <strong>segmented paging</strong> (as in Intel x86 architectures), each segment descriptor references a
+            page table, yielding a $(s, p, d)$ decomposition.
+          </p>
+
+          <h4>4. Translation Lookaside Buffer (TLB) and Effective Access Time</h4>
+          <p>
+            Because page tables reside in main memory, pure paging doubles memory references. A hardware-managed,
+            associative <strong>TLB</strong> caches recent virtual-to-physical mappings. With hit ratio $h$, TLB lookup
+            time $t_c$, and memory cycle time $m$ (assuming $k$ page-table levels on a miss, typically $k = 1$ here):
+          </p>
+          <div class="math-box">
+            $$\text{EAT}_{\text{TLB}} = h(t_c + m) + (1 - h)(t_c + (k + 1)m)$$
+          </div>
+
+          <figure class="vlabs-figure">
+            <svg viewBox="0 0 740 215" width="100%" role="img" aria-label="Address translation pipeline with TLB, segment check, and page table">
+              <defs>
+                <marker id="arrMain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                </marker>
+                <marker id="arrHit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d" />
+                </marker>
+              </defs>
+
+              <rect x="16" y="68" width="128" height="64" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="80" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Logical Address</text>
+              <text x="80" y="115" text-anchor="middle" font-size="11" fill="#334155">(s | p | d)</text>
+
+              <line x1="144" y1="100" x2="192" y2="100" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrMain)" />
+
+              <rect x="196" y="24" width="176" height="58" rx="5" fill="#f0fdf4" stroke="#15803d" stroke-width="2" />
+              <text x="284" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">TLB Lookup (CAM)</text>
+              <text x="284" y="68" text-anchor="middle" font-size="10.5" fill="#166534">Match (s, p) &rarr; Frame f</text>
+
+              <rect x="196" y="122" width="176" height="68" rx="5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8" />
+              <text x="284" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c2d12">Segment &amp; Page Table</text>
+              <text x="284" y="164" text-anchor="middle" font-size="10.5" fill="#334155">Limit Check &rarr; PTE[p]</text>
+              <text x="284" y="180" text-anchor="middle" font-size="10" fill="#9a3412">Valid=0 &rarr; Page Fault</text>
+
+              <line x1="284" y1="82" x2="284" y2="120" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrMain)" />
+              <text x="336" y="106" font-size="10" font-weight="600" fill="#9a3412">Miss</text>
+
+              <polyline points="372,53 458,53 458,92 500,92" fill="none" stroke="#15803d" stroke-width="2.2" marker-end="url(#arrHit)" />
+              <text x="415" y="45" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">Hit</text>
+
+              <polyline points="372,156 458,156 458,114 500,114" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrMain)" />
+
+              <rect x="504" y="72" width="218" height="62" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+              <text x="613" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Physical Address</text>
+              <text x="613" y="118" text-anchor="middle" font-size="11" fill="#334155">Frame f &times; PageSize + d</text>
+            </svg>
+            <figcaption>Fig. 1: Hardware translation flow combining TLB associative lookup, protection checks, and page-table walk.</figcaption>
+          </figure>
+
+          <h4>5. Summary Comparison of Schemes</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Mechanism</th>
+                <th>Allocation Unit</th>
+                <th>Fragmentation</th>
+                <th>Primary Fault Condition</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Paging</td>
+                <td>Fixed-size pages / frames</td>
+                <td>Internal (up to 1 page/process)</td>
+                <td>Page fault (present/valid bit = 0)</td>
+              </tr>
+              <tr>
+                <td>Segmentation</td>
+                <td>Variable-length logical segments</td>
+                <td>External</td>
+                <td>Offset &ge; segment limit (SIGSEGV)</td>
+              </tr>
+              <tr>
+                <td>Segmented Paging + TLB</td>
+                <td>Segments composed of pages</td>
+                <td>Internal (within pages)</td>
+                <td>Limit violation or page fault; TLB miss adds walk</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- PRETEST -->
+        <section id="pretest" class="vlabs-section">
+          <h3 class="underlined-sub">Pretest:</h3>
+          <p>Attempt these 5 questions before running the simulation to check your fundamentals.</p>
+          <div id="pretest-container"></div>
+        </section>
+
+        <!-- PROCEDURE -->
+        <section id="procedure" class="vlabs-section">
+          <h3 class="underlined-sub">Procedure</h3>
+          <ol>
+            <li>
+              <strong>Open Simulation:</strong> Select <strong>Simulation</strong> in the left navigation sidebar.
+            </li>
+            <li>
+              <strong>Configure Hardware Parameters:</strong> Set address width (bits), page size (bytes), physical
+              frame count, TLB capacity, and choose either <em>Paging + TLB</em> or <em>Segmented Paging + TLB</em>.
+            </li>
+            <li>
+              <strong>Inspect or Edit Tables:</strong> Review the Segment Table and Page Table. Toggle valid/present
+              bits or frame numbers to stage non-resident pages or out-of-bounds segment limits.
+            </li>
+            <li>
+              <strong>Enter Logical Address &amp; Step:</strong> Provide a logical address (decimal or <code>0x</code>
+              hex). Click <strong>Step Translate</strong> to observe field splitting, TLB lookup, table lookup,
+              offset addition, and fault classification.
+            </li>
+            <li>
+              <strong>Tune Timing &amp; Compare EAT:</strong> Adjust TLB hit latency, memory access time, and page
+              fault penalty. Run a batch trace or click <strong>Run Sample Workload</strong> to inspect hit ratio and
+              Effective Access Time (EAT).
+            </li>
+          </ol>
+        </section>
+
+        <!-- SIMULATION -->
+        <section id="simulation" class="vlabs-section">
+          <h3 class="underlined-sub">Simulation:</h3>
+          <div id="simulator-container"></div>
+        </section>
+
+        <!-- POSTTEST -->
+        <section id="posttest" class="vlabs-section">
+          <h3 class="underlined-sub">Posttest:</h3>
+          <p>Complete these 5 questions after running the simulation to verify your understanding.</p>
+          <div id="posttest-container"></div>
+        </section>
+
+        <!-- REFERENCES -->
+        <section id="references" class="vlabs-section">
+          <h3 class="underlined-sub">References:</h3>
+          <ol>
+            <li>A. Silberschatz, P. B. Galvin, and G. Gagne, <em>Operating System Concepts</em>, 10th ed., Wiley.</li>
+            <li>A. S. Tanenbaum and H. Bos, <em>Modern Operating Systems</em>, 4th ed., Pearson.</li>
+            <li>R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, <em>Operating Systems: Three Easy Pieces</em>.</li>
+            <li>Virtual Labs — <a href="https://www.vlab.co.in" target="_blank" rel="noopener noreferrer">www.vlab.co.in</a>.</li>
+          </ol>
+        </section>
+
+        <!-- CONTRIBUTORS -->
+        <section id="contributors" class="vlabs-section">
+          <h3 class="underlined-sub">Contributors:</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>S.No.</th>
+                <th>Contributor</th>
+                <th>Institute</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Anjali Saxena</td>
+                <td>Dayalbagh Educational Institute</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Ananya</td>
+                <td>Dayalbagh Educational Institute</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- FEEDBACK -->
+        <section id="feedback" class="vlabs-section">
+          <h3 class="underlined-sub">Feedback:</h3>
+          <p>Submit your feedback or report an issue for this experiment.</p>
+          <form id="vlab-feedback-form" class="vlabs-feedback-form">
+            <div class="form-field">
+              <label for="fb-name">Name</label>
+              <input id="fb-name" type="text" placeholder="Your name" required />
+            </div>
+            <div class="form-field">
+              <label for="fb-email">Email (optional)</label>
+              <input id="fb-email" type="email" placeholder="Your email" />
+            </div>
+            <div class="form-field">
+              <label for="fb-comments">Feedback / Comments</label>
+              <textarea id="fb-comments" rows="4" placeholder="Enter your feedback..." required></textarea>
+            </div>
+            <button type="submit" class="vlabs-pill-btn">Submit Feedback</button>
+            <div id="fb-status" class="fb-status" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Mobile Bug Button -->
+  <button type="button" id="floating-bug-btn" class="floating-bug-fab" aria-label="Report a Bug" title="Report a Bug">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff" aria-hidden="true">
+      <path d="M19 8h-1.81a5.985 5.985 0 0 0-1.82-1.96L16.7 4.7l-1.41-1.41-1.69 1.69A5.95 5.95 0 0 0 12 4.5c-.55 0-1.08.08-1.6.22L8.71 3.03 7.3 4.44l1.33 1.33A5.985 5.985 0 0 0 6.81 8H5v2h1.09c-.05.33-.09.66-.09 1v1H5v2h1v1c0 .34.04.67.09 1H5v2h1.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H19v-2h-1.09c.05-.33.09-.66.09-1v-1h1v-2h-1v-1c0-.34-.04-.67-.09-1H19V8zm-6 8h-2v-2h2v2zm0-4h-2V9h2v3z"/>
+    </svg>
+  </button>
+
+  <!-- Dark Footer -->
+  <footer class="vlabs-footer">
+    <div class="footer-grid">
+      <div>
+        <h4>Community Links</h4>
+        <ul>
+          <li><a href="https://www.vlab.co.in" target="_blank" rel="noopener noreferrer">Virtual Labs</a></li>
+          <li><a href="https://os-iiith.vlabs.ac.in/" target="_blank" rel="noopener noreferrer">OS Lab Reference</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact Us</h4>
+        <p>Operating Systems Lab</p>
+        <p>Address Translation Module</p>
+      </div>
+      <div>
+        <h4>Follow Us</h4>
+        <p>Virtual Labs — CSE</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="vlab-content.js"></script>
+</body>
+</html>
